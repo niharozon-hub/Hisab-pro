@@ -1,25 +1,7 @@
-/* অফলাইনে চালানোর ফাইল। অ্যাপ নতুন করে দিলে V-এর সংখ্যা বাড়ান। */
-var V='hisab-fb-v52',EXT='hisab-fb-ext';
-var CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','logo.png'];
-var CDN=/(^|\.)(gstatic\.com|fonts\.googleapis\.com|cdnjs\.cloudflare\.com|cdn\.tailwindcss\.com)$/;
-self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('hisab-fb')===0&&k!==V&&k!==EXT}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
-self.addEventListener('fetch',function(e){
-var r=e.request,u=new URL(r.url);
-if(r.method!=='GET')return;
-/* ফায়ারবেসের ডেটা/লগইন অনুরোধ কখনো জমা রাখা হয় না */
-if(u.origin!==location.origin&&!CDN.test(u.hostname))return;
-if(r.mode==='navigate'){
-e.respondWith((async function(){
-var cache=await caches.open(V);
-var net=fetch(r).then(function(res){if(res&&res.ok)cache.put('index.html',res.clone());return res}).catch(function(){return null});
-var hit=await cache.match('index.html');
-var first=await Promise.race([net,new Promise(function(ok){setTimeout(function(){ok(null)},hit?4000:20000)})]);
-return first||hit||(await net)||Response.error()})());
-return}
-if(u.origin===location.origin){
-e.respondWith(caches.match(r).then(function(h){return h||fetch(r).then(function(res){if(res&&res.ok){var cp=res.clone();caches.open(V).then(function(c){c.put(r,cp)})}return res})}));
-return}
-e.respondWith(caches.open(EXT).then(function(c){return c.match(r).then(function(h){
-var net=fetch(r).then(function(res){if(res&&(res.ok||res.type==='opaque'))c.put(r,res.clone());return res}).catch(function(){return h});
-return h||net})}))});
+var C='hisab-fb-v113';
+var A=['./','index.html','manifest.webmanifest','icon-192.png','logo.png'];
+self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return Promise.all(A.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('message',function(e){if(e.data==='skipWaiting')self.skipWaiting()});
+self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+ e.respondWith(fetch(r).then(function(x){if(x&&x.ok){var cp=x.clone();caches.open(C).then(function(c){c.put(r,cp)})}return x}).catch(function(){return caches.match(r).then(function(m){return m||caches.match('index.html')})}))});
